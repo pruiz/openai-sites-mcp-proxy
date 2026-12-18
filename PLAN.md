@@ -1,24 +1,35 @@
-# Development plan
+# Roadmap to v1
 
-## 1. Reproduce the baseline
+## Phase 1 — Investigation closed
 
-- [x] Preserve the version 3 relay, owner check, fixture allowlist and regression tests.
-- [x] Verify private deployment and redeployment with unchanged configuration.
-- [ ] Run CI on a clean GitHub runner and record the result.
+The baseline is the deployed v3 relay with twelve passing local tests. See [observations](docs/poc-results.md) and [limits](docs/limitations.md). Further threshold measurement and refresh timing are deferred.
 
-## 2. Measure tool discovery
+## Phase 2 — Reusable proxy
 
-- [ ] Record UTC time, deployment ID, code version and configuration revision for each run.
-- [ ] Compare direct tools/list, plugin get_catalog_version and visible probe names in existing and new conversations.
-- [ ] Change only the upstream catalog. Measure visibility before and after a no-change redeployment. Record the first successful call to the new tool.
+### PR 1 — Design
 
-## 3. Verify binary delivery
+- [x] Define [one endpoint per Site](docs/architecture.md) and [runtime bindings](docs/configuration.md).
+- [x] Specify [authorization and credential boundaries](docs/security.md).
+- [x] Record binary delivery results and catalog behavior.
 
-- [ ] Compare embedded PDF, ZIP and large ZIP bytes against upstream SHA-256 and length. Test HTTPS links separately.
-- [ ] Check native PNG dimensions and mixed content rendering. Record truncation, latency and client errors by size.
+### PR 2 — Implementation and CI
 
-## 4. Evaluate private upstream support
+- [ ] Add typed configuration validation and legacy owner migration. Cover empty, ambiguous and conflicting settings.
+- [ ] Enforce the caller list and destination rules before network access. Test every rejection with a fetch spy.
+- [ ] Add bearer and API key modes and preserve fixture credential restrictions. Assert header filtering in both directions.
+- [ ] Keep streaming, SSE, session propagation and cancellation. Test timeout, redirects, upstream errors and disconnects.
+- [ ] Add local health checks and redacted structured logs. Assert no sensitive values appear in errors or logs.
+- [ ] Run npm ci and npm test locally and in GitHub Actions. Adapt fixture tests to supply a synthetic authorized caller. Keep live probes opt-in.
 
-- [ ] Validate owner mismatch with an authorized second test identity and document ingress behavior.
-- [ ] Review outbound authentication, secret rotation, resource URL access, timeouts and payload limits before enabling private data.
-- [ ] Define a Flyio pilot with synthetic flight packages, scoped credentials, acceptance tests and rollback.
+Acceptance requires a clean build, passing regression and negative tests, and unchanged synthetic bytes. Keep the existing Site running during development.
+
+### PR 3 — Release readiness
+
+- [ ] Update README, deployment instructions, environment example and changelog. Provide a reusable installation prompt.
+- [ ] Document private setup, binding changes, catalog verification, same-version redeployment and rollback. Keep deployment separate from CI.
+- [ ] Validate an authorized private staging deployment with synthetic data. Check anonymous access, caller mismatch, shared access, credential rotation and a real plugin call. Document limitations.
+- [ ] Review outstanding risks and tag v1.0 only after release checks pass.
+
+## Phase 3 — Flyio handoff
+
+After v1, review the Flyio repository and deliver a standalone FLYIO-MCP-PLAN.md for the owner to implement. Cover ASP.NET Core integration, feature reuse, scoped credentials, flight planning tools, signed downloads, tests, infrastructure and rollback. Keep aviation logic outside this repository.
