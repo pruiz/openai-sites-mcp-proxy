@@ -14,11 +14,11 @@ The baseline is the deployed v3 relay with twelve passing local tests. See [obse
 
 ### PR 2 — Implementation and CI
 
-- [ ] Add typed configuration validation and legacy owner migration. Cover empty, ambiguous and conflicting settings.
-- [ ] Enforce the caller list and destination rules before network access. Test every rejection with a fetch spy.
-- [ ] Add bearer and API key modes and preserve fixture credential restrictions. Assert header filtering in both directions.
-- [ ] Keep streaming, SSE, session propagation and cancellation. Test timeout, redirects, upstream errors and disconnects.
-- [ ] Add local health checks and redacted structured logs. Assert no sensitive values appear in errors or logs.
+- [x] Add typed configuration validation and legacy owner migration. Cover empty, ambiguous and conflicting settings.
+- [x] Enforce the caller list and destination rules before network access. Test every rejection with a fetch spy.
+- [x] Add bearer and API key modes and preserve fixture credential restrictions. Assert header filtering in both directions.
+- [x] Keep streaming, SSE, session propagation and cancellation. Test timeout, redirects, upstream errors and disconnects.
+- [x] Add local health checks and redacted structured logs. Assert no sensitive values appear in errors or logs.
 - [ ] Run npm ci and npm test locally and in GitHub Actions. Adapt fixture tests to supply a synthetic authorized caller. Keep live probes opt-in.
 
 Acceptance requires a clean build, passing regression and negative tests, and unchanged synthetic bytes. Keep the existing Site running during development.

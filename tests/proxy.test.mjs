@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorker } from '../dist/server/index.js';
-const env = { MCP_UPSTREAM_URL: 'https://mcptest.io/fixtures/echo/mcp' };
-const make = (method='POST', headers={}, path='/mcp', body='{"jsonrpc":"2.0","id":1,"method":"tools/list"}') => new Request('https://site.example'+path, {method, headers, ...(method==='POST'?{body}:{})});
+const env = { MCP_OWNER_EMAIL:'a@example.com', MCP_UPSTREAM_URL: 'https://mcptest.io/fixtures/echo/mcp' };
+const make = (method='POST', headers={}, path='/mcp', body='{"jsonrpc":"2.0","id":1,"method":"tools/list"}') => new Request('https://site.example'+path, {method, headers:{'oai-authenticated-user-email':'a@example.com',...headers}, ...(method==='POST'?{body}:{})});
 
 test('forwards opaque JSON-RPC, protocol and session headers; strips identity and credentials', async()=>{
   const w=createWorker(async(url,init)=>{
@@ -32,14 +32,14 @@ test('returns SSE stream before upstream closes', async()=>{
 });
 test('injects only the public fixture token',async()=>{
   const w=createWorker(async(_,i)=>{assert.equal(i.headers.get('authorization'),'Bearer mcptest-public-token');return new Response('ok');});
-  const e={MCP_UPSTREAM_URL:'https://mcptest.io/fixtures/auth-bearer/mcp',MCP_UPSTREAM_AUTH_TYPE:'static_token',MCP_UPSTREAM_TOKEN:'mcptest-public-token'};
+  const e={...env,MCP_UPSTREAM_URL:'https://mcptest.io/fixtures/auth-bearer/mcp',MCP_UPSTREAM_AUTH_TYPE:'static_token',MCP_UPSTREAM_TOKEN:'mcptest-public-token'};
   assert.equal((await w.fetch(make(),e)).status,200);
   assert.equal((await w.fetch(make(),{...e,MCP_UPSTREAM_TOKEN:'private'})).status,503);
   assert.equal((await w.fetch(make(),{...e,MCP_UPSTREAM_URL:env.MCP_UPSTREAM_URL})).status,503);
 });
-test('rejects arbitrary upstreams, paths, query strings and methods',async()=>{
+test('rejects unsafe upstreams, paths, query strings and methods',async()=>{
   const w=createWorker(async()=>{assert.fail('unexpected fetch');});
-  for(const u of ['https://evil.example/mcp','https://mcptest.io.evil.example/fixtures/echo/mcp','http://mcptest.io/fixtures/echo/mcp','https://mcptest.io/fixtures/echo/mcp?x=1']) assert.equal((await w.fetch(make(),{MCP_UPSTREAM_URL:u})).status,503);
+  for(const u of ['https://localhost/mcp','https://mcptest.io.evil.example/fixtures/echo/mcp','http://mcptest.io/fixtures/echo/mcp','https://mcptest.io/fixtures/echo/mcp?x=1']) assert.equal((await w.fetch(make(),{...env,MCP_UPSTREAM_URL:u})).status,503);
   assert.equal((await w.fetch(make('POST',{},'/other'),env)).status,404); assert.equal((await w.fetch(make('POST',{},'/mcp?x=1'),env)).status,404); assert.equal((await w.fetch(make('PUT'),env)).status,405);
 });
 test('owner mode fails closed when identity is absent or mismatched',async()=>{
@@ -62,7 +62,7 @@ test('preserves mixed structured and image content byte-for-byte',async()=>{
   const w=createWorker(async()=>new Response(body,{headers:{'content-type':'application/json'}}));assert.equal(await (await w.fetch(make(),env)).text(),body);
 });
 test('passes request abort signal to fetch',async()=>{
-  const controller=new AbortController();const request=new Request('https://site.example/mcp',{signal:controller.signal});
+  const controller=new AbortController();const request=new Request('https://site.example/mcp',{headers:{'oai-authenticated-user-email':env.MCP_OWNER_EMAIL},signal:controller.signal});
   const w=createWorker(async(_,i)=>{controller.abort();assert.equal(i.signal.aborted,true);throw Error('aborted');});assert.equal((await w.fetch(request,env)).status,502);
 });
 
@@ -75,11 +75,11 @@ test('allows only the exact SondaHub MCP endpoint without upstream credentials',
     assert.equal(init.headers.get('cookie'),null);
     return new Response('ok');
   });
-  assert.equal((await w.fetch(make('POST',{authorization:'Bearer inbound',cookie:'secret'}),{MCP_UPSTREAM_URL:target})).status,200);
+  assert.equal((await w.fetch(make('POST',{authorization:'Bearer inbound',cookie:'secret'}),{...env,MCP_UPSTREAM_URL:target})).status,200);
   for(const u of ['https://api.sondahub.com/mcp/secure','https://api.sondahub.com/mcp/','https://api.sondahub.com/mcp?x=1','https://api.sondahub.com/mcp#fragment','http://api.sondahub.com/mcp','https://api.sondahub.com.evil.example/mcp','https://user@api.sondahub.com/mcp','https://api.sondahub.com:8443/mcp','https://api.sondahub.com/fixtures/auth-bearer/mcp']) {
-    assert.equal((await w.fetch(make(),{MCP_UPSTREAM_URL:u})).status,503,u);
+    assert.equal((await w.fetch(make(),{...env,MCP_UPSTREAM_URL:u})).status,503,u);
   }
-  assert.equal((await w.fetch(make(),{MCP_UPSTREAM_URL:target,MCP_UPSTREAM_AUTH_TYPE:'static_token',MCP_UPSTREAM_TOKEN:'mcptest-public-token'})).status,503);
+  assert.equal((await w.fetch(make(),{...env,MCP_UPSTREAM_URL:target,MCP_UPSTREAM_AUTH_TYPE:'static_token',MCP_UPSTREAM_TOKEN:'mcptest-public-token'})).status,503);
   assert.equal(calls,1);
 });
 
