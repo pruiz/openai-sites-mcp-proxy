@@ -22,6 +22,8 @@ Only synthetic data belongs in this proof of concept. An upstream can see reques
 - [Deployment and configuration](docs/deployment.md)
 - [Experimental results](docs/poc-results.md)
 - [Development plan](PLAN.md)
+- [Proposed v1 architecture](docs/architecture.md), [configuration](docs/configuration.md) and [security](docs/security.md)
+- [Observed limits](docs/limitations.md)
 - [Contributor and agent instructions](AGENTS.md)
 
 MIT licensed. See [LICENSE](LICENSE).
