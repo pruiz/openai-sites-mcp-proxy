@@ -112,3 +112,28 @@ test('logs contain only coarse metadata and no upstream error details', async t 
   assert.deepEqual(Object.keys(logs[0]).sort(), ['category', 'durationMs', 'method', 'requestId', 'status']);
   assert.doesNotMatch(JSON.stringify(logs), /sensitive|example|inbound/);
 });
+
+test('replacement credentials take effect without retaining the previous secret', async () => {
+  for (const [mode, header, prefix] of [
+    ['bearer', 'authorization', 'Bearer '],
+    ['api_key', 'x-api-key', '']
+  ]) {
+    let calls = 0;
+    let active = 'initial-synthetic-token';
+    const worker = createWorker(async (_, init) => {
+      calls++;
+      return new Response(null, {
+        status: init.headers.get(header) === prefix + active ? 204 : 401
+      });
+    });
+    const base = { ...env, MCP_UPSTREAM_AUTH_TYPE: mode };
+    const first = { ...base, MCP_UPSTREAM_TOKEN: active };
+    assert.equal((await worker.fetch(request(), first)).status, 204);
+    active = 'replacement-synthetic-token';
+    const next = { ...base, MCP_UPSTREAM_TOKEN: active };
+    assert.equal((await worker.fetch(request(), next)).status, 204);
+    assert.equal((await worker.fetch(request(), first)).status, 401);
+    assert.equal((await worker.fetch(request(), base)).status, 503);
+    assert.equal(calls, 3);
+  }
+});
