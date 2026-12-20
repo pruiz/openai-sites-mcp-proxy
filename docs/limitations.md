@@ -22,3 +22,13 @@ When diagnosing stale tools, compare upstream tools/list, runtime version and vi
 ## Scope
 
 The proxy cannot supply delegated OAuth, per-tool authorization or private network connectivity. The hosted logs returned no events during earlier tests, including a successful control. See [the experiment record](poc-results.md).
+
+## Release boundaries
+
+The v1 implementation does not translate MCP protocol versions or inject a server discovery response. The upstream must support the negotiation and methods used by the Site plugin. Stateless, owner-only operation is the recommended deployment.
+
+Sites publication is documented to refresh the connected plugin, but this does not establish a refresh SLA or update the tool schemas in every existing conversation. See the [deployment guide](deployment.md) for the bounded operational check.
+
+The relay supports a configured Bearer token or API key. It neither retrieves OAuth client-credentials tokens nor forwards the ChatGPT access token to the upstream. Google-based delegated authorization, per-user upstream credentials and automated deployment remain future work.
+
+The Worker emits sanitized application logs; hosting infrastructure may collect independent diagnostic metadata. Do not assume every hosted log is under the relay's control or that logs will always be available.
