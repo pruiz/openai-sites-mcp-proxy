@@ -25,8 +25,8 @@ test('real loopback HTTP: MCP handshake, discovery, opaque tool calls and SSE', 
   try {
     // Test injection redirects only this test's fetch to a local synthetic server.
     const w=createWorker((_,init)=>fetch(`http://127.0.0.1:${server.address().port}/mcp`,init));
-    const headers=new Headers({'content-type':'application/json','accept':'application/json, text/event-stream'});
-    const call=(method,params,id)=>w.fetch(new Request('https://site.test/mcp',{method:'POST',headers,body:JSON.stringify({jsonrpc:'2.0',method,params,...(id===undefined?{}:{id})})}),{});
+    const headers=new Headers({'oai-authenticated-user-email':'a@example.com','content-type':'application/json','accept':'application/json, text/event-stream'});
+    const call=(method,params,id)=>w.fetch(new Request('https://site.test/mcp',{method:'POST',headers,body:JSON.stringify({jsonrpc:'2.0',method,params,...(id===undefined?{}:{id})})}),{MCP_OWNER_EMAIL:'a@example.com',MCP_UPSTREAM_URL:'https://service.example/mcp'});
     const init=await call('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'test',version:'1'}},1);
     assert.equal(init.status,200);assert.equal((await init.json()).result.protocolVersion,'2025-11-25');headers.set('mcp-session-id',init.headers.get('mcp-session-id'));headers.set('mcp-protocol-version','2025-11-25');
     assert.equal((await call('notifications/initialized',{},undefined)).status,202);

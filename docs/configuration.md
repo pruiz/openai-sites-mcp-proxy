@@ -1,15 +1,15 @@
-# Proposed v1 runtime bindings
+# v1 runtime bindings
 
-These settings describe the next implementation. For the current fixture build use [the deployment guide](deployment.md).
+The existing PoC deployment remains on its original code until explicitly upgraded.
 
 | Binding | Default | Validation |
 | --- | --- | --- |
-| MCP_UPSTREAM_URL | Required | One absolute HTTPS URL with an explicit endpoint path. See [destination policy](security.md). |
+| MCP_UPSTREAM_URL | Required | One HTTPS URL on port 443 with a non-root path containing only letters, digits, dot, underscore, tilde, hyphen or slash. No encoded characters, repeated slashes or dot segments. See [destination policy](security.md). |
 | MCP_ALLOWED_EMAILS | Required unless using the legacy owner binding | Comma-separated exact addresses. Use one address for personal access. |
 | MCP_OWNER_EMAIL | Legacy fallback | Accept a single address only when MCP_ALLOWED_EMAILS is absent. Reject simultaneous definitions. |
 | MCP_UPSTREAM_AUTH_TYPE | none | none, bearer, api_key or legacy static_token |
 | MCP_UPSTREAM_TOKEN | Unset | Secret required for authenticated modes. Reject empty credentials, control characters and a token in none mode. |
-| MCP_UPSTREAM_API_KEY_HEADER | X-API-Key | Only for api_key. Accept a valid X- prefixed HTTP field name subject to the reserved-header policy. |
+| MCP_UPSTREAM_API_KEY_HEADER | X-API-Key | Only for api_key. Supported names are X-API-Key and X-Auth-Token. |
 | MCP_REQUEST_TIMEOUT_MS | 30000 | Decimal integer from 1 through 120000 for response headers. |
 | MCP_LOG_LEVEL | info | off, error or info |
 
