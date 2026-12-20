@@ -8,7 +8,7 @@ The existing PoC deployment remains on its original code until explicitly upgrad
 | MCP_ALLOWED_EMAILS | Required unless using the legacy owner binding | Comma-separated exact addresses. Use one address for personal access. |
 | MCP_OWNER_EMAIL | Legacy fallback | Accept a single address only when MCP_ALLOWED_EMAILS is absent. Reject simultaneous definitions. |
 | MCP_UPSTREAM_AUTH_TYPE | none | none, bearer, api_key or legacy static_token |
-| MCP_UPSTREAM_TOKEN | Unset | Secret required for authenticated modes. Reject empty credentials, control characters and a token in none mode. |
+| MCP_UPSTREAM_TOKEN | Unset | Secret required for authenticated modes. Require nonempty printable ASCII without whitespace; reject a token in none mode. |
 | MCP_UPSTREAM_API_KEY_HEADER | X-API-Key | Only for api_key. Supported names are X-API-Key and X-Auth-Token. |
 | MCP_REQUEST_TIMEOUT_MS | 30000 | Decimal integer from 1 through 120000 for response headers. |
 | MCP_LOG_LEVEL | info | off, error or info |
@@ -25,7 +25,7 @@ MCP_UPSTREAM_AUTH_TYPE=bearer
 
 Set MCP_UPSTREAM_TOKEN separately as a Site secret. Bearer mode adds the Bearer scheme. API key mode sends the raw secret in the configured header. Never include a scheme in the stored bearer token.
 
-For shared access replace the list with owner@example.org,teammate@example.org and grant both accounts Site access separately. The owner is not implicitly added. Trim whitespace, lowercase and deduplicate. Reject blank lists, empty elements, malformed addresses, wildcards and domain rules. Never collapse plus aliases or dots.
+For shared access (not hosted-validated; owner-only is the release baseline) replace the list with owner@example.org,teammate@example.org and grant both accounts Site access separately. The owner is not implicitly added. Trim whitespace, lowercase and deduplicate. Reject blank lists, empty elements, malformed addresses, wildcards and domain rules. Never collapse plus aliases or dots.
 
 ## Migration
 
