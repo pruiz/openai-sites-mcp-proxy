@@ -1,6 +1,6 @@
 # Architecture for v1
 
-This specification targets PR 2. The current Worker still accepts only synthetic fixtures.
+This describes the reusable v1 Worker merged in PR 2. The original deployed PoC remains fixture-only until explicitly upgraded.
 
 ## Deployment model
 
