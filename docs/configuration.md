@@ -1,6 +1,6 @@
 # v1 runtime bindings
 
-The existing PoC deployment remains on its original code until explicitly upgraded.
+This page lists runtime bindings for v1 deployments. If you are upgrading the earlier fixture-only PoC deployment, see [Migration](#migration).
 
 | Binding | Default | Validation |
 | --- | --- | --- |
@@ -29,6 +29,6 @@ For shared access (not hosted-validated; owner-only is the release baseline) rep
 
 ## Migration
 
-Keep the current owner binding and fixture URL for the first upgrade. No configuration change is needed for the existing Cloudflare fixture. Replace the owner binding and set the new list in one revision when migrating. Preserve static_token only for the existing mcptest auth-bearer endpoint and its documented public test credential. Reject bearer and API key modes on known public test services.
+These steps apply only to the earlier fixture-only PoC deployment. Keep the current owner binding and fixture URL for the first upgrade. No configuration change is needed for the existing Cloudflare fixture. Replace the owner binding and set the new list in one revision when migrating. Preserve static_token only for the existing mcptest auth-bearer endpoint and its documented public test credential. Reject bearer and API key modes on known public test services.
 
 Apply binding changes by deploying the saved version. For rollback restore the prior compatible bindings and saved code together. Never point an existing secret at a new destination.

@@ -10,7 +10,7 @@ export interface Env {
 }
 
 const cloud = 'mcp-test-fixtures.mcp-test-fixtures.workers.dev';
-const publicHosts = ['mcptest.io', 'sondahub.com', 'mcp-test-fixtures.workers.dev'];
+const publicHosts = ['mcptest.io', 'mcp-test-fixtures.workers.dev'];
 const fixture = /^\/fixtures\/(echo|auth-bearer|errors|slow|schemas|echo-stateful|echo-stateless)\/mcp$/;
 
 function destination(raw = '') {
@@ -26,10 +26,9 @@ function destination(raw = '') {
       /\.(localhost|local|internal|lan|home|localdomain|arpa|onion)$/.test(host)) return;
 
   const known = publicHosts.some(h => host === h || host.endsWith('.' + h));
-  if (publicHosts.some(h => host.startsWith(h + '.')) || host.startsWith('api.sondahub.com.') ||
-      host.startsWith(cloud + '.')) return;
+  if (publicHosts.some(h => host.startsWith(h + '.')) || host.startsWith(cloud + '.')) return;
   if (known && !(host === 'mcptest.io' && fixture.test(url.pathname)) &&
-      !((host === cloud || host === 'api.sondahub.com') && url.pathname === '/mcp')) return;
+      !(host === cloud && url.pathname === '/mcp')) return;
   return { url: url.href, known };
 }
 

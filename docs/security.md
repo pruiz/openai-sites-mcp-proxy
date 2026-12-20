@@ -10,7 +10,7 @@ The Worker authorizes a caller for the entire endpoint. All allowed users share 
 
 Only trusted administrators may set the complete target. Never construct it from the caller path, Host, body, tool arguments or headers. Require HTTPS, port 443, a DNS hostname and a non-root path. Reject userinfo, query, fragment, IP literals, localhost, local names and ambiguous URL syntax. Disable redirect following.
 
-Hostname validation cannot guarantee public network routing. Restrict destinations to reviewed services under trusted DNS control. Require platform egress controls or equivalent enforcement before allowing untrusted destination configuration. Keep existing synthetic service restrictions, including exact fixture paths. Never forward a real secret to a test fixture.
+Hostname validation cannot guarantee public network routing. Restrict destinations to reviewed services under trusted DNS control. Require platform egress controls or equivalent enforcement before allowing untrusted destination configuration. Keep existing synthetic service restrictions, including exact fixture paths. Only the built-in fixture hosts (`mcptest.io` and the Cloudflare fixture Worker) are hardcoded; treat any other public or third-party MCP endpoint as unsuitable for real credentials. Never forward a real secret to a test fixture.
 
 ## Header and secret handling
 

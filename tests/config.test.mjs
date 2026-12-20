@@ -36,7 +36,7 @@ test('invalid bindings fail closed without network traffic', async () => {
       .map(MCP_UPSTREAM_API_KEY_HEADER => ({ ...auth, MCP_UPSTREAM_AUTH_TYPE: 'api_key', MCP_UPSTREAM_API_KEY_HEADER }))
   ];
   for (const mode of ['bearer', 'api_key']) {
-    for (const url of ['https://mcptest.io/fixtures/echo/mcp', 'https://api.sondahub.com/mcp',
+    for (const url of ['https://mcptest.io/fixtures/echo/mcp',
       'https://mcp-test-fixtures.mcp-test-fixtures.workers.dev/mcp']) {
       invalid.push({ ...auth, MCP_UPSTREAM_AUTH_TYPE: mode, MCP_UPSTREAM_URL: url });
     }

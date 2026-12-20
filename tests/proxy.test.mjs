@@ -66,20 +66,18 @@ test('passes request abort signal to fetch',async()=>{
   const w=createWorker(async(_,i)=>{controller.abort();assert.equal(i.signal.aborted,true);throw Error('aborted');});assert.equal((await w.fetch(request,env)).status,502);
 });
 
-// The second fixture is explicitly allowlisted, not a general upstream exception.
-test('allows only the exact SondaHub MCP endpoint without upstream credentials', async()=>{
-  const target='https://api.sondahub.com/mcp';
+// Restricted public fixtures stay limited while other reviewed HTTPS endpoints remain configurable.
+test('treats a reviewed public endpoint as a normal destination without hardcoded restrictions', async()=>{
+  const target='https://public.example/mcp';
   let calls=0;
   const w=createWorker(async(url,init)=>{
-    calls++; assert.equal(url,target); assert.equal(init.headers.get('authorization'),null);
-    assert.equal(init.headers.get('cookie'),null);
+    calls++; assert.equal(url,target); assert.equal(init.headers.get('cookie'),null);
     return new Response('ok');
   });
-  assert.equal((await w.fetch(make('POST',{authorization:'Bearer inbound',cookie:'secret'}),{...env,MCP_UPSTREAM_URL:target})).status,200);
-  for(const u of ['https://api.sondahub.com/mcp/secure','https://api.sondahub.com/mcp/','https://api.sondahub.com/mcp?x=1','https://api.sondahub.com/mcp#fragment','http://api.sondahub.com/mcp','https://api.sondahub.com.evil.example/mcp','https://user@api.sondahub.com/mcp','https://api.sondahub.com:8443/mcp','https://api.sondahub.com/fixtures/auth-bearer/mcp']) {
-    assert.equal((await w.fetch(make(),{...env,MCP_UPSTREAM_URL:u})).status,503,u);
-  }
-  assert.equal((await w.fetch(make(),{...env,MCP_UPSTREAM_URL:target,MCP_UPSTREAM_AUTH_TYPE:'static_token',MCP_UPSTREAM_TOKEN:'mcptest-public-token'})).status,503);
+  const config={...env,MCP_UPSTREAM_URL:target};
+  assert.equal((await w.fetch(make('POST',{cookie:'secret'}),config)).status,200);
+  assert.equal((await w.fetch(make('POST',{},'/mcp?x=1'),config)).status,404);
+  assert.equal((await w.fetch(make('POST',{},'/other'),config)).status,404);
   assert.equal(calls,1);
 });
 

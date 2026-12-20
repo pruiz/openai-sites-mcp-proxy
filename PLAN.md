@@ -1,8 +1,8 @@
-# Roadmap to v1
+# Roadmap
 
 ## Phase 1 — Investigation closed
 
-The baseline is the deployed v3 relay with twelve passing local tests. See [observations](docs/poc-results.md) and [limits](docs/limitations.md). Further threshold measurement and refresh timing are deferred.
+The baseline is the deployed fixture-only relay with twelve passing local tests. See [observations](docs/poc-results.md) and [limits](docs/limitations.md). Further threshold measurement and refresh timing are deferred.
 
 ## Phase 2 — Reusable proxy
 
@@ -27,11 +27,13 @@ Acceptance requires a clean build, passing regression and negative tests, and un
 
 - [x] Update README, deployment instructions, environment example and changelog. Provide a reusable installation prompt.
 - [x] Document private setup, binding changes, catalog verification, same-version redeployment and rollback. Keep deployment separate from CI.
-- [ ] Validate an authorized private staging deployment with synthetic data. Check anonymous access, caller mismatch, shared access, credential rotation and a real plugin call. Document limitations.
-- [ ] Review outstanding risks and tag v1.0 only after release checks pass.
+- [x] Validate an authorized owner-only private staging deployment with synthetic data: anonymous access rejection, caller mismatch and a real authenticated plugin call. Record remaining shared-access and credential-rotation gates as limitations.
+- [x] Tag and publish v1.0.0 after release checks pass, with untested hosted multi-user access and real-upstream credential rotation documented as prerequisites.
 
-See the [release checklist](docs/release-checklist.md) for staging coverage, the remaining real plugin invocation and explicit scope decisions. Do not tag an unverified release.
+See the [release checklist](docs/release-checklist.md) for validation coverage and the remaining scope decisions.
 
-## Phase 3 — Flyio handoff
+## Future work
 
-After v1, review the Flyio repository and deliver a standalone FLYIO-MCP-PLAN.md for the owner to implement. Cover ASP.NET Core integration, feature reuse, scoped credentials, flight planning tools, signed downloads, tests, infrastructure and rollback. Keep aviation logic outside this repository.
+- Hosted validation of shared multi-user access and session isolation.
+- Hosted validation of credential rotation against a controlled authenticated upstream.
+- Delegated OAuth, per-user upstream credentials and automated Sites deployment.

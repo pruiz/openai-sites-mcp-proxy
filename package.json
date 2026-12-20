@@ -1,7 +1,26 @@
 {
   "name": "openai-sites-mcp-proxy",
   "version": "1.0.0",
+  "description": "Configurable HTTPS MCP relay for private ChatGPT Sites with caller allowlisting and upstream authentication.",
   "private": true,
+  "license": "MIT",
+  "author": "Pablo Ruiz García",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pruiz/openai-sites-mcp-proxy.git"
+  },
+  "homepage": "https://github.com/pruiz/openai-sites-mcp-proxy#readme",
+  "bugs": {
+    "url": "https://github.com/pruiz/openai-sites-mcp-proxy/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "openai-sites",
+    "chatgpt",
+    "proxy",
+    "cloudflare-workers"
+  ],
   "type": "module",
   "engines": {
     "node": ">=22.13"

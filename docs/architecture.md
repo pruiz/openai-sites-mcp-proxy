@@ -1,6 +1,6 @@
 # Architecture for v1
 
-This describes the reusable v1 Worker merged in PR 2. The original deployed PoC remains fixture-only until explicitly upgraded.
+This describes the reusable v1 Worker. Legacy fixture-only PoC deployments remain on their original code until explicitly upgraded.
 
 ## Deployment model
 

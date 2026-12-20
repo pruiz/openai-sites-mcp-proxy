@@ -1,10 +1,10 @@
 # Private deployment
 
-This guide applies to the reusable v1 Worker, not to the original fixture-only PoC. See [configuration](configuration.md) before upgrading. No OpenAI API key is required by the relay.
+This guide applies to the v1 Worker on a private ChatGPT Site. No OpenAI API key is required by the relay. For legacy PoC upgrades, see [configuration migration](configuration.md#migration).
 
 ## First installation
 
-1. Select the reviewed repository revision (a release tag after the release is available). Use a new, owner-only private ChatGPT Site. For an existing Site, open its current source first, retain its project identity and access policy, and make an explicit upgrade rather than creating a duplicate.
+1. Select the reviewed repository revision (`v1.0.0` or a later reviewed commit). Use a new, owner-only private ChatGPT Site. For an existing Site, open its current source first, retain its project identity and access policy, and make an explicit upgrade rather than creating a duplicate.
 2. Copy the application source into the Site checkout, excluding Git metadata, dependencies, generated builds, credentials and any other Site's hosting manifest. Use Sites to register the project and create its own `.openai/hosting.json`. The unbound `.openai/hosting.example.json` declares the MCP capability; the real manifest must also contain the assigned project ID. Keep that identity out of the reusable GitHub repository; it may be tracked in the separate Sites source repository as required for deployment.
 3. Use Node 22.13+ and run `npm ci && npm test` in the bound checkout. `npm test` builds `dist/server/index.js` and its sibling modules. Package the entire deployment output, not just the entry point; verify that the packaged manifest identifies the selected Site and declares `mcp`.
 4. Configure the runtime bindings below using native Sites controls. An `.env` file is not loaded by the Worker at runtime. Use a secret binding for any token (and preferably for the personal email allowlist); do not put values in source, build artifacts, chat prompts, shell history or CI.
@@ -52,5 +52,5 @@ Compare direct upstream `tools/list` (using its supported authentication) to the
 - Invoke the plugin's harmless read-only tool. A plugin call exercises Sites authentication and the Worker allowlist, unlike a direct upstream probe.
 - `GET /health` checks only local settings (200 or 503, subject to Sites ingress); it does not prove upstream connectivity.
 - Check the [release checklist](release-checklist.md) for security and binary delivery gates. Use synthetic data for smoke tests.
-- Roll back by restoring the prior compatible binding revision or rebuilding its settings from secure records (including separately retained valid credentials), and deploy the previous saved code version privately. Recheck access, health, catalog and a harmless tool. A v3 PoC rollback needs the old single-owner binding and exact fixture; do not disable its owner check by accident or connect it to private data.
+- Roll back by restoring the prior compatible binding revision or rebuilding its settings from secure records (including separately retained valid credentials), and deploy the previous saved code version privately. Recheck access, health, catalog and a harmless tool. For legacy fixture-only PoC rollback, restore the old single-owner binding and exact fixture; do not disable its owner check by accident or connect it to private data.
 - If a security incident is suspected, disable access/unpublish using the supported Sites controls and revoke exposed upstream credentials at the upstream. Do not rely on secret removal without deployment or on Site permissions to revoke already issued download links.

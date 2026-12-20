@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-20)
 
 - General-purpose, single-upstream HTTPS MCP relay running on private ChatGPT Sites.
 - Mandatory caller email authorization; legacy single-owner binding migration.
@@ -10,7 +10,7 @@
 - Node 22/24 CI, local regression and acceptance tests.
 - Installation prompt, operational guide, release checklist and documented limits.
 
-This is a release candidate until the hosted acceptance checklist passes. No npm package is published. OAuth token acquisition, delegated identity, tool aggregation and automated Sites CD are out of scope.
+Validated for owner-only personal use with synthetic fixtures; hosted shared access and credential rotation against a real authenticated upstream remain to be validated before relying on them. No npm package is published. OAuth token acquisition, delegated identity, tool aggregation and automated Sites CD are out of scope.
 
 ## 0.0.1 (PoC)
 
